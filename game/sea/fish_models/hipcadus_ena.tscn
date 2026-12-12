@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/creatures/serpent/glb/serpent_hipcadus_ena.glb" id="1_model"]
+
+[node name="HipcadusEna" type="Node3D"]
+metadata/icon_bounds = AABB(-1.4, -0.7, -9.8, 2.8, 2.6, 23.3)
+
+[node name="Snake" parent="." instance=ExtResource("1_model")]
+transform = Transform3D(-0.7174048658764816, 0, 0, 0, 0.7174048658764816, 0, 0, 0, -0.7174048658764816, 0, 0, 0)

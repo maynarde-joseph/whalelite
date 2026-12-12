@@ -1,6 +1,6 @@
 # Whalelite: design
 
-Working title **BLOWHOLE** (repo codename: whalelite). How it gets built is
+Name: **whalelite** (for now). How it gets built is
 in [PLAN.md](PLAN.md).
 
 ## Pitch
@@ -37,6 +37,9 @@ reels are whatever you managed to catch.
 - **A roguelike on a branching map**, like Slay the Spire: four seas, a map
   each, a boss at the bottom of each.
 - **A 3D chase camera**, behind and a little above the whale.
+- **Dying ends the run.** Every unbanked pearl is lost; banked Tribute stays.
+- **The Tithe is a wall.** Can't pay it at the boss's gate, and the run ends.
+- **Breath powers the beam.** The beam spends air; the surface refills it.
 - **The gambling is in the game only.** Pearls, Tribute and every random
   reward are earned by playing. Nothing random is sold for real money, and
   nothing earned can be cashed out.
@@ -106,8 +109,9 @@ Numbers below are starting points to tune, not promises.
 - **Tail slap.** A cone behind you with knockback, to clear what is chasing.
 - **Breach.** Surge up through the surface: the whale leaps and slams down,
   a 15 m shockwave that also hits boats and gliders at the surface.
-- **Breath** (try it in the first prototype; keep it only if it's fun): 60 s
-  of air, refilled at the surface, where the hunters wait.
+- **Breath.** Air drains slowly, and the beam spends it fast (20 a
+  second); the surface refills it, and a breach refills it all. Out of air,
+  the beam stops and you drown slowly.
 
 ## Sinking cards
 
@@ -152,7 +156,7 @@ in `fish_table.csv`):
 | --- | --- |
 | tuna (89) | A school that nibbles and drops pearls: +2 pearls, +1 for every other tuna landed |
 | barracuda (26) | Fires water darts at the nearest enemies |
-| flying fish (11) | Re-spins one other reel |
+| flying fish (11) | Lure: pulls every sinking card within 60 m to you |
 | shark (12) | An ally shark for 10 s |
 | serpent (12) | Copies the reels on either side of it |
 | whale (12) | A song: the beam ×1.5 wide for 10 s, or 20 health |
@@ -292,7 +296,7 @@ added.
 ### The Tithe
 
 At the boss's gate the Fish God takes its tithe: 150, 300, 600, 1200 pearls
-by sea. Short of it, the boss fights enraged (+50% health, faster).
+by sea. Short of it, the run is over.
 
 ### The Deep Pile
 

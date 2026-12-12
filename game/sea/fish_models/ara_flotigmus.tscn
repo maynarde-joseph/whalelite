@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/sea/fish_model.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://assets/creatures/shark/glb/shark_ara_flotigmus.glb" id="2_model"]
+
+[node name="AraFlotigmus" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="Fish" parent="." instance=ExtResource("2_model")]
+transform = Transform3D(-0.15527950310559005, 0, 0, 0, 0.15527950310559005, 0, 0, 0, -0.15527950310559005, 0, 0, 0)

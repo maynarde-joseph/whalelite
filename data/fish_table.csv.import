@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://cake4c8jx2sx4"
+
+[deps]
+
+files=["res://data/fish_table.name.translation", "res://data/fish_table.en.translation", "res://data/fish_table.role.translation", "res://data/fish_table.regions.translation", "res://data/fish_table.times.translation", "res://data/fish_table.size.translation", "res://data/fish_table.value.translation", "res://data/fish_table.strength.translation", "res://data/fish_table.scene.translation", "res://data/fish_table.model.translation", "res://data/fish_table.log.translation"]
+
+source_file="res://data/fish_table.csv"
+dest_files=["res://data/fish_table.name.translation", "res://data/fish_table.en.translation", "res://data/fish_table.role.translation", "res://data/fish_table.regions.translation", "res://data/fish_table.times.translation", "res://data/fish_table.size.translation", "res://data/fish_table.value.translation", "res://data/fish_table.strength.translation", "res://data/fish_table.scene.translation", "res://data/fish_table.model.translation", "res://data/fish_table.log.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

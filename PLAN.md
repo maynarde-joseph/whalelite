@@ -122,16 +122,8 @@ About 5 to 6 weeks to the vertical slice, 4 months in all.
 - Exports for Windows, macOS and Linux; the age rating questionnaire (IARC),
   answered for in-game gambling with no real money.
 
-## Decisions for the owner
+## Decisions
 
-Decided: a branching-map roguelike; a 3D chase camera; gambling in the game
-only, never sold.
-
-Still open:
-
-1. **Dying.** Lose every unbanked pearl (recommended: it's the bet) or lose
-   half.
-2. **The Tithe.** Short of it, the boss fights enraged (recommended) or the
-   run ends (harsher, like Balatro's blinds).
-3. **Breath.** In or out, after M1.
-4. **The name.** BLOWHOLE is a placeholder.
+A branching-map roguelike; a 3D chase camera; gambling in the game only,
+never sold; dying ends the run (unbanked pearls lost); an unpaid Tithe ends
+the run; breath powers the beam; the name is whalelite for now.
