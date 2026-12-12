@@ -49,6 +49,7 @@ static func button(text: String, on_press: Callable, size := 22, enabled := true
 	b.add_theme_color_override("font_color", Color(0.95, 0.95, 1.0))
 	b.add_theme_color_override("font_hover_color", GOLD)
 	b.disabled = not enabled
+	b.pressed.connect(func(): Sfx.play("click"))
 	b.pressed.connect(on_press)
 	return b
 

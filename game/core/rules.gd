@@ -8,13 +8,13 @@ class_name Rules
 ## the Tithe at the boss's gate, the rate pearls bank at.
 const SEAS: Array[Dictionary] = [
 	{"name": "Coral Shallows", "region": "coral", "depth": 45.0, "fog": Color(0.16, 0.42, 0.52),
-		"sand": Color(0.78, 0.66, 0.5), "tithe": 150, "bank_rate": 1.0},
+		"sand": Color(0.78, 0.66, 0.5), "tithe": 250, "bank_rate": 1.0},
 	{"name": "Kelp Rocks", "region": "rocky", "depth": 70.0, "fog": Color(0.1, 0.3, 0.3),
-		"sand": Color(0.45, 0.42, 0.36), "tithe": 300, "bank_rate": 1.5},
+		"sand": Color(0.45, 0.42, 0.36), "tithe": 600, "bank_rate": 1.5},
 	{"name": "Ice Trench", "region": "ice", "depth": 100.0, "fog": Color(0.12, 0.22, 0.38),
-		"sand": Color(0.72, 0.8, 0.86), "tithe": 600, "bank_rate": 2.0},
+		"sand": Color(0.72, 0.8, 0.86), "tithe": 1300, "bank_rate": 2.0},
 	{"name": "Ash Abyss", "region": "volcanic", "depth": 130.0, "fog": Color(0.12, 0.1, 0.13),
-		"sand": Color(0.22, 0.2, 0.2), "tithe": 1200, "bank_rate": 3.0},
+		"sand": Color(0.22, 0.2, 0.2), "tithe": 2800, "bank_rate": 3.0},
 ]
 ## Taking the crown back banks at this rate.
 const CROWN_RATE := 5.0
@@ -34,7 +34,7 @@ const SEABED_TIME := 6.0
 ## Shiny cards: one in this many.
 const SHINY_ONE_IN := 10
 ## A school fish drops its card one time in this many; predators always.
-const SCHOOL_DROP_ONE_IN := 6
+const SCHOOL_DROP_ONE_IN := 12
 
 ## What each archetype (fish_table.csv's scene column) does when it lands.
 const ARCHETYPES := {
@@ -154,7 +154,7 @@ const BETS: Array[Dictionary] = [
 const BET_CAPS := [50, 100, 200, 400]
 
 ## Pearls a fish is worth when it dies: its value times this.
-const PEARL_RATE := 0.12
+const PEARL_RATE := 0.012
 ## XP to the next level: BASE + STEP * level.
 const XP_BASE := 30.0
 const XP_STEP := 25.0
@@ -196,13 +196,13 @@ const NODE_INFO := {
 
 ## Bosses by sea: name, model, size (m), health, what it does.
 const BOSSES: Array[Dictionary] = [
-	{"name": "The Glutton", "model": "alosthus_iculatum", "size": 30.0, "hp": 2400.0,
+	{"name": "The Glutton", "model": "alosthus_iculatum", "size": 30.0, "hp": 5000.0,
 		"eats_cards": true, "telegraph": false, "text": "Eats your sunk cards to heal"},
-	{"name": "The Dealer", "model": "hiptodes_canlas", "size": 38.0, "hp": 4200.0,
+	{"name": "The Dealer", "model": "hiptodes_canlas", "size": 38.0, "hp": 9000.0,
 		"eats_cards": false, "telegraph": true, "text": "Spins its own slot: read it to dodge"},
-	{"name": "The Pale Serpent", "model": "hipcadus_ena", "size": 60.0, "hp": 6500.0,
+	{"name": "The Pale Serpent", "model": "hipcadus_ena", "size": 60.0, "hp": 14000.0,
 		"eats_cards": false, "telegraph": false, "text": "Summons your lost fish"},
-	{"name": "The Usurper", "model": "telma_allaru", "size": 42.0, "hp": 9500.0,
+	{"name": "The Usurper", "model": "telma_allaru", "size": 42.0, "hp": 22000.0,
 		"eats_cards": true, "telegraph": true, "text": "The ghost shark wearing your crown"},
 ]
 

@@ -284,7 +284,7 @@ func _director(delta: float) -> void:
 		_spawn_school()
 	if kind == "feed" or kind == "boss":
 		if _spawn_pred_t <= 0.0 and predators.size() < 6 + Run.sea * 2:
-			_spawn_pred_t = maxf(3.0, 8.0 - Run.sea) * (1.5 if kind == "boss" else 1.0)
+			_spawn_pred_t = maxf(2.5, 6.0 - Run.sea) * (1.5 if kind == "boss" else 1.0)
 			var arch := "shark" if _rng.randf() < 0.2 + 0.1 * Run.sea else "barracuda"
 			var list := FishDB.of(Run.sea, arch)
 			if Run.chum != "" and FishDB.get_fish(Run.chum).get("archetype", "") == arch:
@@ -322,6 +322,7 @@ func _process(delta: float) -> void:
 	drops.step(delta)
 	fx.step(delta)
 	_camera(delta)
+	Sfx.beam(whale.beaming and not get_tree().paused)
 	_beam_a = whale.head() if whale.beaming else Vector3.ZERO
 	_beam_b = aim_point() if whale.beaming else Vector3.ZERO
 	if Input.is_action_just_pressed("blow"):
@@ -366,8 +367,7 @@ func aim_point() -> Vector3:
 # --- Damage.
 
 func hit_segment(a: Vector3, b: Vector3, radius: float, dmg: float) -> void:
-	var killed := swarm.hit_segment(a, b, radius, dmg)
-	stats["kills"] += killed
+	swarm.hit_segment(a, b, radius, dmg)
 	for p in predators.duplicate():
 		if not is_instance_valid(p):
 			continue
@@ -396,6 +396,7 @@ func slam(at: Vector3) -> void:
 	hit_sphere(at, 18.0, 90.0 * _sea_mult, true)
 	shockwave(at, 18.0, Color(0.8, 0.95, 1.0))
 	say("BREACH SLAM", 1.0)
+	sound("slam")
 
 
 func fire_orb(at: Vector3, dir: Vector3) -> void:
@@ -436,7 +437,7 @@ func any_enemy_near(p: Vector3, r: float) -> bool:
 
 
 func hurt_whale(dmg: float, source: String, continuous := false) -> void:
-	if ending >= 0.0 and result_won:
+	if ending >= 0.0:
 		return
 	if not continuous:
 		if whale.invulnerable > 0.0 or whale.god_mode > 0.0:
@@ -448,6 +449,7 @@ func hurt_whale(dmg: float, source: String, continuous := false) -> void:
 		for i in spill:
 			if not Run.belly.is_empty():
 				drops.spawn(Run.belly.pop_back(), whale.global_position + Vector3.UP * 4.0)
+		sound("hurt")
 		if source != "nibble":
 			say("-%d (%s)" % [int(dmg), source], 0.8)
 	Run.hp -= dmg
@@ -459,7 +461,7 @@ func hurt_whale(dmg: float, source: String, continuous := false) -> void:
 # --- Fish dying, cards dropping and being caught.
 
 func on_fish_killed(fish: Dictionary, at: Vector3, is_school: bool, gulped: bool) -> void:
-	stats["kills"] += 1 if gulped else 0
+	stats["kills"] += 1
 	if is_school:
 		stats["school"] += 1
 		if Run.has("golden_baleen"):
@@ -468,7 +470,7 @@ func on_fish_killed(fish: Dictionary, at: Vector3, is_school: bool, gulped: bool
 			Run.hp = minf(Run.max_hp(), Run.hp + Run.m("feed"))
 		if gulped:
 			Run.hp = minf(Run.max_hp(), Run.hp + 0.5)
-	_pearls(float(fish["value"]) * Rules.PEARL_RATE)
+	_pearls(float(fish["value"]) * Rules.PEARL_RATE * (1.0 + 0.5 * Run.sea))
 	Run.add_xp(float(fish["value"]) * 0.04)
 	Run.stats["fish"] = int(Run.stats["fish"]) + 1
 	var drop_it := not is_school or _rng.randi() % Rules.SCHOOL_DROP_ONE_IN == 0
@@ -490,7 +492,6 @@ func remove_predator(p: Predator, killed: bool) -> void:
 	predators.erase(p)
 	elites.erase(p)
 	if killed:
-		stats["kills"] += 1
 		on_fish_killed(p.fish, p.global_position, false, false)
 		if p.mimic:
 			for i in 3:
@@ -506,7 +507,7 @@ func catch_card(card: Card) -> void:
 	if card.archetype == "golden_snapper":
 		stats["golden"] = true
 		say("GOLDEN CARD!", 1.5)
-	sound("catch")
+	sound("catch_rare" if card.tier >= 2 or card.shiny else "catch", 1.0 + 0.05 * Run.belly.size())
 
 
 func card_lost(card: Card) -> void:
@@ -569,6 +570,7 @@ var _spin: Dictionary = {}
 
 
 func _on_reel_landed(reel: int) -> void:
+	sound("land", 1.0 + 0.12 * reel)
 	var landed: Array = _spin["landed"]
 	var at: Vector3 = whale.global_position + Vector3.UP * 8.0
 	for e in _spin["effects"]:
@@ -601,7 +603,7 @@ func _on_spin_finished() -> void:
 	if hand.get("cursed", false) and not Run.keepsakes.is_empty():
 		var lost: Card = Run.keepsakes.pop_at(Run.rng("slot").randi() % Run.keepsakes.size())
 		say("The curse takes your %s" % lost.title(), 3.0)
-	sound("hand")
+	sound("nothing" if name == "NOTHING" else ("jackpot" if Rules.HANDS[name] >= 5.0 or name == "THREE CROWNS" else "hand"))
 
 
 func apply_effect(card: Card, mult: float, at: Vector3, landed: Array) -> void:
@@ -623,7 +625,8 @@ func _archetype_effect(arch: String, fish: Dictionary, power: float, at: Vector3
 			for c in landed:
 				if (c as Card).archetype == "tuna":
 					others += 1
-			Run.pearls += int(round((2 + maxi(0, others - 1)) * power))
+			var tier_power := card_power_of_tuna(landed)
+			Run.pearls += int(round(tier_power * (1.0 + 0.25 * maxi(0, others - 1))))
 			for i in mini(30, int(ceil(3.0 * power))):
 				fx.dart(at, 15.0 * _sea_mult)
 		"barracuda":
@@ -645,7 +648,7 @@ func _archetype_effect(arch: String, fish: Dictionary, power: float, at: Vector3
 			whale.air = minf(Run.max_air(), whale.air + 35.0 * power * k)
 			whale.song_width = 10.0
 		"golden_snapper":
-			Run.pearls += int(10 * power)
+			Run.pearls += int(6 * sqrt(power))
 		"ghost_shark":
 			hit_sphere(whale.global_position, 22.0, 150.0 * power * _sea_mult, true)
 			shockwave(whale.global_position, 22.0, Color(0.95, 0.95, 0.9))
@@ -662,6 +665,13 @@ func _archetype_effect(arch: String, fish: Dictionary, power: float, at: Vector3
 					shockwave(target, 20.0, Color(1.0, 0.5, 0.2))
 
 
+func card_power_of_tuna(landed: Array) -> float:
+	for c in landed:
+		if (c as Card).archetype == "tuna":
+			return (c as Card).power()
+	return 1.0
+
+
 # --- Ending.
 
 func _end(won: bool, text: String) -> void:
@@ -676,6 +686,7 @@ func _end(won: bool, text: String) -> void:
 
 func _finish() -> void:
 	set_process(false)
+	Sfx.beam(false)
 	Engine.time_scale = 1.0
 	if result_won:
 		drops.lose_all()
@@ -725,8 +736,8 @@ func say(text: String, time := 2.0) -> void:
 		hud.say(text, time)
 
 
-func sound(_name: String) -> void:
-	pass
+func sound(name: String, pitch := 1.0) -> void:
+	Sfx.play(name, pitch)
 
 
 # --- Pause.

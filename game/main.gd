@@ -300,7 +300,7 @@ func _on_fight_finished(result: Dictionary) -> void:
 func _fight_summary(result: Dictionary) -> void:
 	var stats: Dictionary = result["stats"]
 	var lines := "Fish: %d   ·   Cards caught: %d   ·   Lost to the seabed: %d   ·   Hits taken: %d" % [
-		stats["kills"] + stats["school"], (stats["caught"] as Array).size(), stats["lost"], stats["hits"]]
+		stats["kills"], (stats["caught"] as Array).size(), stats["lost"], stats["hits"]]
 	var bet: Dictionary = result["bet"]
 	var bet_line := ""
 	if not bet.is_empty():

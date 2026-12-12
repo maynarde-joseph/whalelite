@@ -204,10 +204,10 @@ or the fish, 50/50).
 
 | Sea | Water | New fish | Hazards | Boss |
 | --- | --- | --- | --- | --- |
-| 1 Coral Shallows | 40 m deep | tuna schools, barracuda | Gliders dive in with spears | The Crab: eats your sunk cards and grows |
-| 2 Kelp Rocks | 70 m | flying fish | Chum slicks that pull you in; dynamite; currents that carry cards away | The Dealer: a giant angler with its own slot; its reels show its next attack |
-| 3 Ice Trench | 110 m | sharks, orca packs | Nets that add Barnacles | The Kraken: each tentacle holds a card; cut it off and the card drops |
-| 4 Ash Abyss, your old lair | 150 m | everything, the ghost shark | Cultist circles hurling whales | The Hunter: flew's glider pilot, wearing your crown |
+| 1 Coral Shallows | 45 m deep | tuna schools, barracuda | Gliders dive in with spears | The Glutton, a giant shark: eats your sunk cards to heal |
+| 2 Kelp Rocks | 70 m | flying fish | Chum slicks that pull you in; dynamite; currents that carry cards away | The Dealer, a great whale with its own slot; its reel shows its next attack |
+| 3 Ice Trench | 100 m | sharks, orca packs | Nets that add Barnacles | The Pale Serpent: summons your lost fish |
+| 4 Ash Abyss, your old lair | 130 m | everything, the ghost shark | Cultist circles hurling whales | The Usurper: the ghost shark wearing your crown |
 
 `fish_table.csv`'s regions map to seas, so each sea's fish are its own.
 
@@ -296,7 +296,7 @@ added.
 ### The Tithe
 
 At the boss's gate the Fish God takes its tithe: 150, 300, 600, 1200 pearls
-by sea. Short of it, the run is over.
+by sea (250, 600, 1300, 2800 in the prototype). Short of it, the run is over.
 
 ### The Deep Pile
 

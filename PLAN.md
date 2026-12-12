@@ -6,6 +6,19 @@ the next starts, and says in advance what result would change course.
 
 Sizes are rough, for one developer working with Claude.
 
+## Where it stands
+
+**A playable prototype of the whole run** (M0 to M3, much of M4 and M5):
+four seas with their maps, every node but Surface, sinking cards, the belly
+slot with live odds, bets, packs, sewing, three table games, the Tithe, the
+Deep Pile, four bosses, the Wheel, Bank or Dive, the Temple, saves.
+
+Not yet: sound; gliders, chum slicks, nets, harpoon boats and the Surface
+node; Barnacle, Hook and Dynamite cards in fights; the card book screen;
+Fathoms; most of the 60 card effects and 40 relics (16 relics and 12
+mutations are in); bosses from flew's crab and kraken; balance beyond a
+bot's runs; playtesting with people.
+
 ## Milestones
 
 | # | Milestone | The question | Done when | Change course if | Size |

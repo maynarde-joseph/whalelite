@@ -24,6 +24,10 @@ func _ready() -> void:
 	Run.start(false)
 	_start = Time.get_ticks_msec() / 1000.0
 	match scene:
+		"bot":
+			set_process(false)
+			_bot()
+			return
 		"monkey":
 			set_process(false)
 			_monkey()
@@ -156,4 +160,61 @@ func _monkey() -> void:
 	print("MONKEY DONE screens=", seen.keys().size(), " runs=", Meta.runs, " best_sea=", Meta.best_sea)
 	for k in seen:
 		print("  ", seen[k], "  ", k)
+	get_tree().quit()
+
+
+## A simple bot plays a whole Feeding Ground: steer at the nearest fish,
+## beam, surface when low on air, blow when it can; print what happened.
+func _bot() -> void:
+	Run.sea = int(OS.get_environment("SEA")) if OS.get_environment("SEA") != "" else 0
+	main.fight(OS.get_environment("KIND") if OS.get_environment("KIND") != "" else "feed", {})
+	var f = main._fight
+	var t0 := Time.get_ticks_msec()
+	var surfacing := false
+	var spins := 0
+	while is_instance_valid(f) and main._fight == f:
+		await get_tree().process_frame
+		if not is_instance_valid(f) or main._fight != f:
+			break
+		var w = f.whale
+		var target: Vector3 = f.nearest_enemy(w.global_position, 400.0)
+		var card := Vector3.INF
+		var bd := 60.0
+		for it in f.drops.items:
+			var p: Vector3 = it["node"].global_position
+			if p.distance_to(w.head()) < bd and Run.belly.size() < Run.belly_size():
+				bd = p.distance_to(w.head())
+				card = p
+		if w.air < 20.0:
+			surfacing = true
+		if w.air > 90.0:
+			surfacing = false
+		var goal := target
+		if card != Vector3.INF:
+			goal = card
+		if surfacing:
+			goal = Vector3(w.global_position.x, 5.0, w.global_position.z) + w.forward() * 10.0
+		if goal != Vector3.INF:
+			var d: Vector3 = (goal - w.global_position).normalized()
+			w.yaw = atan2(-d.x, -d.z)
+			w.pitch = asin(clampf(d.y, -0.99, 0.99))
+		Input.action_press("swim_forward")
+		if not surfacing and target != Vector3.INF and target.distance_to(w.global_position) < 80.0:
+			Input.action_press("beam")
+		else:
+			Input.action_release("beam")
+		if Run.belly.size() >= 3 and not f.slot_show.spinning:
+			f.blow()
+			spins += 1
+	Input.action_release("swim_forward")
+	Input.action_release("beam")
+	print("BOT kind=%s sea=%d secs=%.0f hp=%.0f pearls=%d spins=%d belly=%d fish=%d" % [
+		OS.get_environment("KIND"), Run.sea, (Time.get_ticks_msec() - t0) / 1000.0, Run.hp, Run.pearls, spins,
+		Run.belly.size(), Run.stats["fish"]])
+	await get_tree().process_frame
+	var heading := ""
+	if main._screen:
+		for l in main._screen.find_children("*", "Label", true, false):
+			heading += l.text + " | "
+	print("AFTER: ", heading.substr(0, 400))
 	get_tree().quit()

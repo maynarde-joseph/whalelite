@@ -21,10 +21,12 @@ var _reels: Array[Dictionary] = []
 var _start := 0.0
 var _last_flick := 0.0
 var _fired := 0
+var _gen := 0
 
 
 func start(result: Dictionary, pool: Array) -> void:
 	clear()
+	_gen += 1
 	_result = result
 	_pool = pool
 	spinning = true
@@ -114,6 +116,8 @@ func _process(_delta: float) -> void:
 		if not reel["done"]:
 			if flick and (not slowing or randf() < 0.4):
 				reel["flick"] = int(reel["flick"]) + 1
+				if r == 0 or slowing:
+					Sfx.play("tick", 1.0 + 0.1 * r)
 				_show(reel, _pool[int(reel["flick"]) % _pool.size()])
 			if slowing:
 				(reel["circle"] as Node3D).position += Vector3(randf_range(-0.2, 0.2), randf_range(-0.2, 0.2), 0)
@@ -127,14 +131,17 @@ func _process(_delta: float) -> void:
 				_fired += 1
 		if cam:
 			spirit.rotation.y += 0.05
-	if _fired >= _reels.size() and t > float(_reels[-1]["stop"]) + 0.5:
+	if _reels.is_empty() or (_fired >= _reels.size() and t > float(_reels[-1]["stop"]) + 0.5):
 		spinning = false
 		Engine.time_scale = 1.0
 		for reel in _reels:
 			var mat: ShaderMaterial = reel["mat"]
 			var tw := create_tween().set_ignore_time_scale(true)
 			tw.tween_method(func(f: float): mat.set_shader_parameter("fade", f), 1.0, 0.0, 0.4)
-		get_tree().create_timer(0.45, true, false, true).timeout.connect(clear)
+		var gen := _gen
+		get_tree().create_timer(0.45, true, false, true).timeout.connect(func():
+			if gen == _gen and not spinning:
+				clear())
 		finished.emit()
 
 

@@ -19,6 +19,7 @@ config/icon="res://icon.svg"
 
 Meta="*res://game/core/meta.gd"
 Run="*res://game/core/run.gd"
+Sfx="*res://game/core/sfx.gd"
 
 [display]
 
