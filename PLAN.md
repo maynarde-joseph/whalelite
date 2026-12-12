@@ -11,15 +11,15 @@ Sizes are rough, for one developer working with Claude.
 | # | Milestone | The question | Done when | Change course if | Size |
 | --- | --- | --- | --- | --- | --- |
 | M0 | Port and scaffold | (none) | The Crowned Whale swims in a lit underwater scene among 200 fish | (none) | 2–3 days |
-| M1 | The whale's feel | Is being the whale fun for two minutes with no goal? | Three testers keep playing past two minutes without being asked | The beam and orbs still feel weak after tuning: try a top-down camera | 1 week |
-| M2 | The slot | Does the slot make the fight better, rather than interrupt it? | Testers Blow as soon as the spout is full, and talk about their spins | Testers ignore it or hate the slow-down: spin at the shrine only | 1 week |
-| M3 | Vertical slice | Do players start a second run without being asked? | 60% or more of testers start a second run | Under 30%: find which loop is flat (spin, shop or fight) before adding content | 2 weeks |
-| M4 | Four depths | (content) | A full run can be won in 25–30 minutes | (none) | 4 weeks |
+| M1 | The whale's feel | Is being the whale fun for two minutes with no goal? | Three testers keep playing past two minutes without being asked | The beam and orbs still feel weak after tuning | 1 week |
+| M2 | Sinking cards and the slot | Is chasing sinking cards fun, and does the spin make the fight better? | Testers chase gold cards on their own, and Blow as soon as they can | Chasing feels like a chore: slow the sinking, widen the pull. The spin interrupts: shorten the slow-down | 1–1.5 weeks |
+| M3 | Vertical slice: Sea 1 | Do players start a second run without being asked? | 60% or more of testers start a second run | Under 30%: find which loop is flat (fight, map or slot) before adding content | 2–3 weeks |
+| M4 | Four seas | (content) | A full run can be won in about 30 minutes | (none) | 4 weeks |
 | M5 | The meta | (content) | A save carries Tribute, unlocks and the card book between runs | (none) | 2 weeks |
 | M6 | Balance and juice | Are the odds and the economy right? | Odds tests pass; a typical first win comes on run 8 to 12 | (none) | 2 weeks |
 | M7 | Ship | (shipping) | Demo out for a Steam Next Fest; full release | (none) | 2+ weeks |
 
-About 4 to 5 weeks to the vertical slice, 3.5 to 4 months in all.
+About 5 to 6 weeks to the vertical slice, 4 months in all.
 
 ## M0: port and scaffold
 
@@ -45,76 +45,93 @@ About 4 to 5 weeks to the vertical slice, 3.5 to 4 months in all.
 - `whale.gd`: swimming in 3D toward where the camera looks, a seabed below
   and the surface above. `whale_camera.gd`: a chase camera, a little above
   and behind, with a crosshair.
-- The beam (heat, overheat, push back), orbs from magic circles, surge,
-  gulp, tail slap, breach.
+- The beam (heat, overheat, push back), orbs from magic circles, surge, tail
+  slap, breach.
 - `swarm.gd`: 500 fish in packed arrays with boids, a spatial hash and
   MultiMesh drawing; the beam and orbs damage through the hash.
 - Juice: a pause on big kills, screen shake, a burst of bubbles, a pop of
   scales.
 - Try the Breath meter here; keep it only if testers like it.
 
-## M2: the slot
+## M2: sinking cards and the slot
 
-- `cards/card.gd`, `tank.gd`, `card_effects.csv` with the 8 archetypes.
-- `gamble/slot.gd` (pure logic): the draw, the effects, the 8 lines, the
-  jackpot, Hold and Nudge, and the odds of a card per cell and per line.
-- The spout meter and Blow; `ui/slot_view` with the slow-down, columns
-  stopping in turn, the slowed column that could finish a line, lines
-  flashing.
-- Tests: across 100,000 seeded spins, how often each card lands matches the
-  odds shown, within 0.5%.
+- `card_drop.gd`: a pooled sinking card, glowing its tier's colour with a
+  trail; sinking by tier; lying 6 s on the seabed, then lost. Catching by
+  touch and by Surge.
+- `belly.gd`: 5 slots on the HUD; a hit spills a card.
+- `gamble/slot.gd` and `hands.gd` (pure logic): the spin pool, 3 reels, the
+  hands, the odds of each hand from a given belly.
+- The 8 archetypes' spirits from `card_effects.csv`.
+- `ui/slot_view`: three magic circles round the whale, the slow-down,
+  circles stopping in turn, the last one slowing when it could make a hand;
+  the live odds on the HUD.
+- Tests: across 100,000 seeded spins, how often each hand comes up matches
+  the odds shown, within 0.5%.
 
-## M3: vertical slice (Depth 1, the whole loop)
+## M3: vertical slice (Sea 1, the whole loop)
 
-- `tide_director.gd`: three tides with a budget; the golden snapper.
-- The shrine: packs (with their odds and the 5th-pack promise), tide bets,
-  sewing (70/50/30/10%), the shredder, banking.
-- The Crab, rebuilt for an underwater fight with flew's model; the Fish
-  God's Wheel; Bank or Dive.
-- Death, Tribute and a restart in under 3 seconds.
+- `map/map_gen.gd` (pure logic, seeded) and `map_view.gd`, the dive chart.
+- Tests: 10,000 seeded maps all keep DESIGN.md's rules (rows 1, 3 and 6 fixed;
+  no Casino before row 2, no Den before row 3; no two Casinos or Shrines in a
+  row; paths never cross; every node reachable; the boss reachable from
+  every path).
+- Nodes: Feeding Ground (`fight_director.gd`, with the golden snapper and the
+  bets), Den, Casino (packs, modifiers, chum, one table game), Shrine
+  (healing, sewing at 70/50/30/10%, banking, mutations), Wreck, Whirlpool
+  (5 events).
+- Rewards: a Keepsake pick from the cards caught; XP and mutations.
+- The Crab, rebuilt for an underwater fight with flew's model, eating sunk
+  cards; the Deep Pile; the Tithe; the Wheel; Bank or Dive.
+- Death, Tribute and a restart in under 3 seconds; a run saved at every node.
 - Watch testers play; count how many start a second run unasked.
 
-## M4: four depths
+## M4: four seas
 
-- Depths 2–4: fog, lights and seabeds by sea; each sea's fish from
-  `fish_table.csv`.
-- The Serpent, the Kraken, and the Hunter (flew's glider pilot).
-- Gliders, chum slicks, dynamite, nets, harpoon boats; Barnacle, Hook and
-  Dynamite cards.
-- 60 card effects; 40 relics; clams and Mimics.
+- Seas 2–4: water depth, fog, lights and seabeds by sea; each sea's fish
+  from `fish_table.csv`.
+- The Dealer, the Kraken, and the Hunter (flew's glider pilot).
+- Scavengers, thief remoras, gliders, chum slicks, currents, dynamite, nets,
+  harpoon boats; Barnacle, Hook and Dynamite cards; the Surface node.
+- 4th and 5th reels and their hands; card modifiers.
+- 60 card effects; 40 relics; 25 Whirlpool events; all six table games.
 
 ## M5: the meta
 
 - `meta.gd`: a versioned JSON save, written to a temporary file then
   renamed; a test that loads every older version.
-- The Sunken Temple: 13 whales, the card pool, relics, capped upgrades,
+- The Sunken Temple: 13 whales, the drop pool, relics, capped upgrades,
   looks.
 - The card book (from flew's `card_book.gd`), with sets by sea.
-- Stakes 1–8. The Daily Dive: a seed from the date, one scored try.
+- Fathoms 1–8. The Daily Dive: a seed from the date, one scored try.
 
 ## M6: balance and juice
 
-- A bot that plays seeded runs headless; 10,000 runs a night to chart pearls
-  a tide, how often runs bank, and how deep they die.
+- A bot that plays seeded runs headless, picking routes and Blowing by simple
+  rules; 10,000 runs a night to chart pearls a fight, cards lost to the Deep
+  Pile, how often runs bank, and how deep they die.
 - Tune the economy to DESIGN.md's targets.
-- Sound: reels, pearls, whale song, music that ducks under spins.
-- Performance: 1500 fish at 60 fps on a mid-range GPU, checked in the
-  profiler.
+- Sound: card chimes by tier, circles ticking, pearls, whale song, music that
+  ducks under spins.
+- Performance: 1500 fish and 64 sinking cards at 60 fps on a mid-range GPU,
+  checked in the profiler.
 
 ## M7: ship
 
 - A Steam page as early as M3, for wishlists.
-- A Depth 1 demo for a Steam Next Fest.
+- A Sea 1 demo for a Steam Next Fest.
 - Exports for Windows, macOS and Linux; the age rating questionnaire (IARC),
   answered for in-game gambling with no real money.
 
 ## Decisions for the owner
 
-1. **The camera.** A 3D chase camera (recommended: it's what makes being a
-   huge whale feel huge) or top-down (an easier horde to read). M1 tests it.
-2. **How it's sold.** One price, no paid randomness (recommended, see
-   DESIGN.md's guardrails), or free to play.
-3. **Dying.** Lose every unbanked pearl (recommended: it's the bet) or lose
+Decided: a branching-map roguelike; a 3D chase camera; gambling in the game
+only, never sold.
+
+Still open:
+
+1. **Dying.** Lose every unbanked pearl (recommended: it's the bet) or lose
    half.
-4. **Breath.** In or out, after M1.
-5. **The name.** BLOWHOLE is a placeholder.
+2. **The Tithe.** Short of it, the boss fights enraged (recommended) or the
+   run ends (harsher, like Balatro's blinds).
+3. **Breath.** In or out, after M1.
+4. **The name.** BLOWHOLE is a placeholder.
